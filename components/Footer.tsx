@@ -1,72 +1,96 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 
 export default function Footer() {
   return (
-    <footer className="bg-black text-white">
+    <footer className="bg-[#000000] border-t border-[#1a1a1a]">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Company Info */}
-          <div className="col-span-1 md:col-span-2">
-            <Image
-              src="/logo.png"
-              alt="IC Cars Logo"
-              width={150}
-              height={75}
-              className="object-contain mb-6"
-            />
-            <p className="text-gray-400 mb-4 max-w-md">
-              Your trusted car dealership in Pretoria. We offer a wide selection of quality vehicles 
-              with financing options available.
+
+          {/* Brand */}
+          <div className="md:col-span-2">
+            <div className="mb-5">
+              <Image
+                src="/logo.jpg"
+                alt="Dealz On Wheelz"
+                width={180}
+                height={54}
+                className="h-14 w-auto object-contain"
+              />
+            </div>
+            <p className="text-mid text-sm leading-relaxed mb-6 max-w-sm">
+              Quality pre-owned vehicles in Springs, Gauteng. Every car on our floor is inspected,
+              priced fairly, and ready to drive away. Cash sales and trade-ins welcome.
             </p>
-            <div className="space-y-2 text-gray-400">
-              <p>505 Rachel de Beer Street, Pretoria North, Pretoria, 0116</p>
-              <p>072 692 1127</p>
-              <p>admin@iccars.co.za</p>
+            <div className="space-y-3 text-sm text-mid">
+              <div className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
+                <span>159 2nd St, Springs New, Springs, 1559</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Phone className="w-4 h-4 text-accent flex-shrink-0" />
+                <a href="tel:0113623114" className="hover:text-white transition-colors">011 362 3114</a>
+              </div>
+              <div className="flex items-center gap-3">
+                <Mail className="w-4 h-4 text-accent flex-shrink-0" />
+                <a href="mailto:info@dealzonwheelz.co.za" className="hover:text-white transition-colors">
+                  info@dealzonwheelz.co.za
+                </a>
+              </div>
+              <div className="flex items-start gap-3">
+                <Clock className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
+                <div>
+                  <p>Mon – Fri: 8:00 AM – 5:30 PM</p>
+                  <p>Sat: 9:00 AM – 3:00 PM</p>
+                  <p>Sun: Closed</p>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-gold font-display text-xl mb-4">Quick Links</h3>
+            <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-5">
+              Quick Links
+            </h3>
             <ul className="space-y-3">
-              <li>
-                <Link href="/" className="text-gray-400 hover:text-gold transition-colors duration-300">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/vehicles" className="text-gray-400 hover:text-gold transition-colors duration-300">
-                  Browse Vehicles
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-gray-400 hover:text-gold transition-colors duration-300">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth/login" className="text-gray-400 hover:text-gold transition-colors duration-300">
-                  Staff Login
-                </Link>
-              </li>
+              {[
+                { href: '/',           label: 'Home' },
+                { href: '/vehicles',   label: 'Browse Stock' },
+                { href: '/about',      label: 'About Us' },
+                { href: '/contact',    label: 'Contact' },
+                { href: '/auth/login', label: 'Staff Login' },
+              ].map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className="text-sm text-mid hover:text-accent transition-colors duration-200">
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Services */}
           <div>
-            <h3 className="text-gold font-display text-xl mb-4">Services</h3>
-            <ul className="space-y-3 text-gray-400">
-              <li>Vehicle Sales</li>
-              <li>Finance Options</li>
-              <li>Trade-Ins</li>
-              <li>Quality Inspection</li>
+            <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-5">
+              What We Offer
+            </h3>
+            <ul className="space-y-3 text-sm text-mid">
+              <li>Cash Vehicle Sales</li>
+              <li>Trade-In Valuations</li>
+              <li>Pre-Purchase Inspections</li>
+              <li>Test Drives by Appointment</li>
+              <li>Vehicle History Reports</li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-dark-light mt-12 pt-8 text-center text-gray-500">
-          <p>&copy; {new Date().getFullYear()} IC Cars. All rights reserved.</p>
+        <div className="border-t border-dark-border mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-mid">
+            &copy; {new Date().getFullYear()} Dealz On Wheelz. All rights reserved.
+          </p>
+          <p className="text-xs text-mid">dealzonwheelz.co.za</p>
         </div>
       </div>
     </footer>

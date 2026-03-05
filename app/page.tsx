@@ -1,9 +1,8 @@
 import { supabase } from '@/lib/supabase'
 import HeroCarousel from '@/components/HeroCarousel'
 import VehicleCard from '@/components/VehicleCard'
-import FinanceBanner from '@/components/FinanceBanner'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Star, Wrench, Phone } from 'lucide-react'
 
 async function getHeroSlides() {
   const { data, error } = await supabase
@@ -11,7 +10,7 @@ async function getHeroSlides() {
     .select('*')
     .eq('active', true)
     .order('order_index', { ascending: true })
-  if (error) { console.error('Error fetching hero slides:', error); return [] }
+  if (error) { console.error(error); return [] }
   return data || []
 }
 
@@ -22,7 +21,7 @@ async function getFeaturedVehicles() {
     .eq('status', 'available')
     .order('created_at', { ascending: false })
     .limit(6)
-  if (error) { console.error('Error fetching vehicles:', error); return [] }
+  if (error) { console.error(error); return [] }
   return data || []
 }
 
@@ -33,92 +32,123 @@ export default async function HomePage() {
 
   return (
     <div className="pt-20">
-      {/* Hero Carousel */}
       <HeroCarousel slides={heroSlides} />
 
-      {/* In Stock Section */}
-      <section className="py-20 bg-white">
+      {/* Trust bar */}
+      <section className="py-5 bg-dark-light border-b border-dark-border">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-display text-dark mb-4">
-              Vehicles <span className="text-gold">In Stock</span>
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Browse our current selection of quality vehicles. Each vehicle is thoroughly inspected
-              and comes with financing options.
-            </p>
-          </div>
-
-          {vehicles.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {vehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-              <div className="text-center mt-12">
-                <Link href="/vehicles" className="inline-flex items-center group">
-                  <span className="text-lg font-medium text-dark group-hover:text-gold transition-colors duration-300 mr-2">
-                    View All Vehicles
-                  </span>
-                  <ArrowRight className="w-5 h-5 text-gold group-hover:translate-x-2 transition-transform duration-300" />
-                </Link>
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-gray-500 text-lg">No vehicles available at the moment. Check back soon!</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── Finance Pre-Approval Banner ── */}
-      <FinanceBanner />
-
-      {/* Why Choose Us */}
-      <section className="py-20 bg-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-display text-white mb-4">
-              Why Choose <span className="text-gold">IC Cars</span>
-            </h2>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-              Your trusted partner for quality vehicles in Pretoria
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="flex flex-wrap items-center justify-center gap-6 md:gap-12 text-sm text-mid">
             {[
-              { n: '1', title: 'Quality Assured', body: 'Every vehicle undergoes thorough inspection and quality checks before being listed for sale.' },
-              { n: '2', title: 'Flexible Financing', body: 'We work with leading financial institutions to offer competitive financing options tailored to your needs.' },
-              { n: '3', title: 'Expert Service', body: 'Our experienced team is dedicated to helping you find the perfect vehicle for your lifestyle and budget.' },
-            ].map(({ n, title, body }) => (
-              <div key={n} className="card-angled bg-dark-light border-2 border-gold p-8 text-center">
-                <div className="w-16 h-16 mx-auto mb-6 bg-gold flex items-center justify-center text-3xl font-bold text-black">{n}</div>
-                <h3 className="text-2xl font-display text-gold mb-4">{title}</h3>
-                <p className="text-gray-400">{body}</p>
+              'Quality Inspected Stock',
+              'Cash Sales & Trade-Ins Welcome',
+              'No Hidden Fees',
+            ].map(item => (
+              <div key={item} className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-accent shadow-glow-sm" />
+                <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-white">
+      {/* In Stock */}
+      <section className="py-24 bg-dark">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="card-angled bg-black p-12 md:p-16 text-center">
-            <h2 className="text-4xl md:text-5xl font-display text-white mb-6">
-              Ready to Find Your <span className="text-gold">Perfect Vehicle?</span>
+          <div className="text-center mb-14">
+            <div className="divider-glow mx-auto mb-6" />
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              Vehicles <span className="text-accent text-glow">In Stock</span>
             </h2>
-            <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-              Visit our showroom in Pretoria or contact us today to schedule a test drive.
+            <p className="text-mid max-w-2xl mx-auto leading-relaxed">
+              Browse our current selection of quality pre-owned vehicles. Every car has been
+              inspected and is priced to sell.
             </p>
+          </div>
+
+          {vehicles.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {vehicles.map(vehicle => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                ))}
+              </div>
+              <div className="text-center mt-12">
+                <Link href="/vehicles" className="btn-outline inline-flex items-center gap-2 text-base px-8 py-3.5">
+                  View All Stock <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-16 card max-w-md mx-auto">
+              <p className="text-mid">No vehicles available right now. Check back soon.</p>
+              <Link href="/contact" className="btn-outline mt-6 inline-flex">Get Notified</Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Why us */}
+      <section className="py-24 bg-dark-light">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-14">
+            <div className="divider-glow mx-auto mb-6" />
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              Why Choose <span className="text-accent">Dealz On Wheelz</span>
+            </h2>
+            <p className="text-mid max-w-xl mx-auto">
+              We built this dealership on honesty, fair pricing and a no-pressure approach.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                Icon: ShieldCheck,
+                title: 'Every Car Inspected',
+                body: 'Before a vehicle hits our floor it goes through a thorough inspection. What you see is what you get.',
+              },
+              {
+                Icon: Star,
+                title: 'Honest Pricing',
+                body: 'Our prices are transparent and fair. No inflated stickers, no back-room surprises — just straightforward deals.',
+              },
+              {
+                Icon: Wrench,
+                title: 'Trade-Ins Welcome',
+                body: 'Have a vehicle to swap? We give honest trade-in valuations and make the process as simple as possible.',
+              },
+            ].map(({ Icon, title, body }) => (
+              <div key={title} className="card-glow p-8 text-center group hover:border-accent/50 transition-all duration-300">
+                <div className="w-14 h-14 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5 group-hover:shadow-glow-sm transition-all duration-300">
+                  <Icon className="w-7 h-7 text-accent" />
+                </div>
+                <h3 className="text-lg font-semibold text-white mb-3">{title}</h3>
+                <p className="text-mid text-sm leading-relaxed">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-24 bg-dark">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="card-glow p-12 md:p-16 text-center bg-radial-glow">
+            <div className="divider-glow mx-auto mb-7" />
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-5">
+              Come See Us in <span className="text-accent text-glow">Springs</span>
+            </h2>
+            <p className="text-mid text-lg mb-3 max-w-xl mx-auto">
+              159 2nd St, Springs New, Springs, 1559
+            </p>
+            <p className="text-mid text-sm mb-10">Mon – Fri 8:00–17:30 &nbsp;|&nbsp; Sat 9:00–15:00</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/vehicles">
-                <button className="btn-filled btn-filled-gold text-lg">Browse Vehicles</button>
+              <Link href="/vehicles" className="btn-primary text-base px-8 py-3.5">
+                Browse Our Stock
               </Link>
-              <Link href="/contact">
-                <button className="btn-hollow btn-hollow-white text-lg">Contact Us</button>
+              <Link href="/contact" className="btn-outline-white text-base px-8 py-3.5">
+                <Phone className="w-4 h-4" /> Get In Touch
               </Link>
             </div>
           </div>

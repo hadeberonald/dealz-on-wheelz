@@ -3,274 +3,163 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import VehicleCard from '@/components/VehicleCard'
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 
 interface Vehicle {
-  id: string
-  make: string
-  model: string
-  year: number
-  price: number
-  mileage: number
-  transmission: string
-  fuel_type: string
-  drivetrain: string
-  images: string[]
-  condition: string
-  status: string
+  id: string; make: string; model: string; year: number; price: number
+  mileage: number; transmission: string; fuel_type: string; drivetrain: string
+  images: string[]; condition: string; status: string
 }
 
 export default function VehiclesPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
-  const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>([])
+  const [filtered, setFiltered] = useState<Vehicle[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
-  const [filters, setFilters] = useState({
-    minPrice: '',
-    maxPrice: '',
-    transmission: '',
-    fuelType: '',
-    drivetrain: '',
-    condition: '',
-  })
   const [showFilters, setShowFilters] = useState(false)
+  const [filters, setFilters] = useState({
+    minPrice: '', maxPrice: '', transmission: '', fuelType: '', drivetrain: '', condition: '',
+  })
 
-  useEffect(() => {
-    fetchVehicles()
-  }, [])
-
-  useEffect(() => {
-    applyFilters()
-  }, [searchTerm, filters, vehicles])
+  useEffect(() => { fetchVehicles() }, [])
+  useEffect(() => { applyFilters() }, [searchTerm, filters, vehicles])
 
   const fetchVehicles = async () => {
     setLoading(true)
     const { data, error } = await supabase
-      .from('vehicles')
-      .select('*')
-      .eq('status', 'available')
-      .order('created_at', { ascending: false })
-
-    if (error) {
-      console.error('Error fetching vehicles:', error)
-    } else {
-      setVehicles(data || [])
-      setFilteredVehicles(data || [])
-    }
+      .from('vehicles').select('*').eq('status', 'available').order('created_at', { ascending: false })
+    if (!error && data) { setVehicles(data); setFiltered(data) }
     setLoading(false)
   }
 
   const applyFilters = () => {
-    let filtered = [...vehicles]
-
-    // Search filter
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (v) =>
-          v.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          v.model.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    }
-
-    // Price filters
-    if (filters.minPrice) {
-      filtered = filtered.filter((v) => v.price >= parseInt(filters.minPrice))
-    }
-    if (filters.maxPrice) {
-      filtered = filtered.filter((v) => v.price <= parseInt(filters.maxPrice))
-    }
-
-    // Transmission filter
-    if (filters.transmission) {
-      filtered = filtered.filter((v) => v.transmission === filters.transmission)
-    }
-
-    // Fuel type filter
-    if (filters.fuelType) {
-      filtered = filtered.filter((v) => v.fuel_type === filters.fuelType)
-    }
-
-    // Drivetrain filter
-    if (filters.drivetrain) {
-      filtered = filtered.filter((v) => v.drivetrain === filters.drivetrain)
-    }
-
-    // Condition filter
-    if (filters.condition) {
-      filtered = filtered.filter((v) => v.condition === filters.condition)
-    }
-
-    setFilteredVehicles(filtered)
+    let result = [...vehicles]
+    if (searchTerm) result = result.filter(v =>
+      v.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      v.model.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    if (filters.minPrice)    result = result.filter(v => v.price >= parseInt(filters.minPrice))
+    if (filters.maxPrice)    result = result.filter(v => v.price <= parseInt(filters.maxPrice))
+    if (filters.transmission) result = result.filter(v => v.transmission === filters.transmission)
+    if (filters.fuelType)    result = result.filter(v => v.fuel_type === filters.fuelType)
+    if (filters.drivetrain)  result = result.filter(v => v.drivetrain === filters.drivetrain)
+    if (filters.condition)   result = result.filter(v => v.condition === filters.condition)
+    setFiltered(result)
   }
 
   const resetFilters = () => {
-    setFilters({
-      minPrice: '',
-      maxPrice: '',
-      transmission: '',
-      fuelType: '',
-      drivetrain: '',
-      condition: '',
-    })
+    setFilters({ minPrice: '', maxPrice: '', transmission: '', fuelType: '', drivetrain: '', condition: '' })
     setSearchTerm('')
   }
 
+  const hasActiveFilters = searchTerm || Object.values(filters).some(Boolean)
+
   return (
-    <div className="pt-20 min-h-screen bg-white">
+    <div className="pt-20 min-h-screen bg-dark">
       {/* Header */}
-      <section className="bg-black py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <h1 className="text-5xl md:text-6xl font-display text-white mb-4">
-            Browse Our <span className="text-gold">Collection</span>
+      <section className="bg-dark-light border-b border-dark-border py-20 overflow-hidden relative">
+        <div className="absolute inset-0 bg-grid" />
+        <div className="absolute inset-0 bg-radial-glow" />
+        <div className="relative max-w-7xl mx-auto px-6">
+          <div className="divider-glow mb-7" />
+          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
+            Browse Our <span className="text-accent text-glow">Stock</span>
           </h1>
-          <p className="text-xl text-gray-400 max-w-2xl">
-            Discover quality vehicles with flexible financing options. All vehicles are inspected and ready to drive.
+          <p className="text-mid text-lg max-w-2xl leading-relaxed">
+            All vehicles inspected and priced transparently. What you see is what you pay.
           </p>
         </div>
       </section>
 
-      {/* Search and Filter Section */}
-      <section className="py-8 bg-gray-50 border-b-2 border-dark-light">
+      {/* Filters */}
+      <section className="py-7 bg-dark-light border-b border-dark-border sticky top-[72px] z-20">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* Search Bar */}
+          <div className="flex flex-col md:flex-row gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-mid" />
               <input
                 type="text"
                 placeholder="Search by make or model..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input-field w-full pl-12"
+                onChange={e => setSearchTerm(e.target.value)}
+                className="input-field pl-11"
               />
             </div>
-
-            {/* Filter Toggle Button */}
             <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="btn-hollow btn-hollow-gold flex items-center justify-center gap-2"
+              onClick={() => setShowFilters(o => !o)}
+              className={`btn-outline gap-2 ${showFilters ? 'bg-accent text-black border-accent' : ''}`}
             >
-              <SlidersHorizontal className="w-5 h-5" />
-              <span>Filters</span>
+              <SlidersHorizontal className="w-4 h-4" />
+              Filters
+              {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-accent ml-1" />}
             </button>
           </div>
 
-          {/* Filters Panel */}
           {showFilters && (
-            <div className="mt-6 p-6 card-angled bg-white border-2 border-dark-light">
+            <div className="mt-5 card p-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Min Price (ZAR)</label>
-                  <input
-                    type="number"
-                    value={filters.minPrice}
-                    onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
-                    className="input-field"
-                    placeholder="0"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Max Price (ZAR)</label>
-                  <input
-                    type="number"
-                    value={filters.maxPrice}
-                    onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
-                    className="input-field"
-                    placeholder="1000000"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Transmission</label>
-                  <select
-                    value={filters.transmission}
-                    onChange={(e) => setFilters({ ...filters, transmission: e.target.value })}
-                    className="input-field"
-                  >
-                    <option value="">All</option>
-                    <option value="Automatic">Automatic</option>
-                    <option value="Manual">Manual</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Fuel Type</label>
-                  <select
-                    value={filters.fuelType}
-                    onChange={(e) => setFilters({ ...filters, fuelType: e.target.value })}
-                    className="input-field"
-                  >
-                    <option value="">All</option>
-                    <option value="Petrol">Petrol</option>
-                    <option value="Diesel">Diesel</option>
-                    <option value="Electric">Electric</option>
-                    <option value="Hybrid">Hybrid</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Drivetrain</label>
-                  <select
-                    value={filters.drivetrain}
-                    onChange={(e) => setFilters({ ...filters, drivetrain: e.target.value })}
-                    className="input-field"
-                  >
-                    <option value="">All</option>
-                    <option value="4x2">4x2</option>
-                    <option value="4x4">4x4</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-dark mb-2">Condition</label>
-                  <select
-                    value={filters.condition}
-                    onChange={(e) => setFilters({ ...filters, condition: e.target.value })}
-                    className="input-field"
-                  >
-                    <option value="">All</option>
-                    <option value="New">New</option>
-                    <option value="Used">Used</option>
-                  </select>
-                </div>
+                {[
+                  { label: 'Min Price (ZAR)', key: 'minPrice', type: 'number', placeholder: '0' },
+                  { label: 'Max Price (ZAR)', key: 'maxPrice', type: 'number', placeholder: '1 000 000' },
+                ].map(({ label, key, type, placeholder }) => (
+                  <div key={key}>
+                    <label className="block text-xs font-semibold text-mid uppercase tracking-wide mb-1.5">{label}</label>
+                    <input type={type} value={filters[key as keyof typeof filters]}
+                      onChange={e => setFilters({ ...filters, [key]: e.target.value })}
+                      className="input-field" placeholder={placeholder} />
+                  </div>
+                ))}
+                {[
+                  { label: 'Transmission', key: 'transmission', options: ['Automatic', 'Manual', 'Semi-Automatic', 'CVT', 'DCT'] },
+                  { label: 'Fuel Type', key: 'fuelType', options: ['Petrol', 'Diesel', 'Electric', 'Hybrid'] },
+                  { label: 'Drivetrain', key: 'drivetrain', options: ['4x2', '4x4', 'AWD'] },
+                  { label: 'Condition', key: 'condition', options: ['New', 'Used', 'Demo'] },
+                ].map(({ label, key, options }) => (
+                  <div key={key}>
+                    <label className="block text-xs font-semibold text-mid uppercase tracking-wide mb-1.5">{label}</label>
+                    <select value={filters[key as keyof typeof filters]}
+                      onChange={e => setFilters({ ...filters, [key]: e.target.value })}
+                      className="input-field">
+                      <option value="">All</option>
+                      {options.map(o => <option key={o}>{o}</option>)}
+                    </select>
+                  </div>
+                ))}
               </div>
-
-              <div className="mt-4 flex justify-end">
-                <button onClick={resetFilters} className="text-gold hover:text-gold-dark transition-colors">
-                  Reset Filters
-                </button>
-              </div>
+              {hasActiveFilters && (
+                <div className="mt-4 flex justify-end">
+                  <button onClick={resetFilters} className="flex items-center gap-1.5 text-sm text-mid hover:text-accent transition-colors">
+                    <X className="w-3.5 h-3.5" /> Clear All Filters
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Results Count */}
-          <div className="mt-4 text-sm text-gray-600">
-            Showing {filteredVehicles.length} of {vehicles.length} vehicles
+          <div className="mt-4 text-xs text-mid">
+            Showing {filtered.length} of {vehicles.length} vehicles
           </div>
         </div>
       </section>
 
-      {/* Vehicles Grid */}
+      {/* Grid */}
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-6">
           {loading ? (
-            <div className="text-center py-20">
-              <div className="inline-block w-12 h-12 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-gray-600">Loading vehicles...</p>
+            <div className="text-center py-24">
+              <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="mt-4 text-mid text-sm">Loading vehicles...</p>
             </div>
-          ) : filteredVehicles.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredVehicles.map((vehicle) => (
+          ) : filtered.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.map(vehicle => (
                 <VehicleCard key={vehicle.id} vehicle={vehicle} />
               ))}
             </div>
           ) : (
-            <div className="text-center py-20">
-              <p className="text-xl text-gray-600">No vehicles found matching your criteria.</p>
-              <button onClick={resetFilters} className="mt-4 btn-hollow btn-hollow-gold">
-                Clear Filters
-              </button>
+            <div className="text-center py-24 card max-w-md mx-auto">
+              <p className="text-mid mb-4">No vehicles match your criteria.</p>
+              <button onClick={resetFilters} className="btn-outline">Clear Filters</button>
             </div>
           )}
         </div>

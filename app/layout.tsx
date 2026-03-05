@@ -1,38 +1,28 @@
 import './globals.css'
-import { Inter, Playfair_Display } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import WhatsAppWidget from '@/components/WhatsAppWidget'
 
-const inter = Inter({ 
+const inter = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
-})
-
-const playfair = Playfair_Display({ 
-  subsets: ['latin'],
-  variable: '--font-display',
+  display: 'swap',
 })
 
 export const metadata = {
-  title: 'IC Cars - Premium Vehicles in Pretoria',
-  description: 'Your trusted car dealership in Pretoria. Browse our extensive collection of quality vehicles.',
+  title: 'Dealz On Wheelz — Quality Pre-Owned Vehicles in Springs',
+  description:
+    'Your trusted pre-owned vehicle dealer in Springs, Gauteng. Quality inspected stock, cash sales and trade-ins welcome.',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="font-sans antialiased">
+    <html lang="en" className={inter.variable}>
+      <body className="font-sans antialiased bg-dark text-white">
         <Navigation />
-        <main className="min-h-screen">
-          {children}
-        </main>
+        <main className="min-h-screen">{children}</main>
         <Footer />
-        {/* WhatsApp floating widget — appears on every page */}
         <WhatsAppWidget />
       </body>
     </html>

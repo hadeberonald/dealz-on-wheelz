@@ -9,40 +9,20 @@ import { Menu, X } from 'lucide-react'
 
 export default function Navigation() {
   const [user, setUser] = useState<any>(null)
-  const [userRole, setUserRole] = useState<string | null>(null)
   const [isOpen, setIsOpen] = useState(false)
+  
   const router = useRouter()
   const pathname = usePathname()
-
   const isAdminPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin')
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user)
-      if (user) {
-        supabase
-          .from('users')
-          .select('role')
-          .eq('id', user.id)
-          .single()
-          .then(({ data }) => setUserRole(data?.role || null))
-      }
-    })
+  }, [])
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => setUser(user))
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user || null)
-      if (session?.user) {
-        supabase
-          .from('users')
-          .select('role')
-          .eq('id', session.user.id)
-          .single()
-          .then(({ data }) => setUserRole(data?.role || null))
-      } else {
-        setUserRole(null)
-      }
     })
-
     return () => subscription.unsubscribe()
   }, [])
 
@@ -56,25 +36,39 @@ export default function Navigation() {
 
   const navLinks = [
     { href: '/',         label: 'Home' },
-    { href: '/vehicles', label: 'All Vehicles' },
-    { href: '/about',    label: 'About Us' },
+    { href: '/vehicles', label: 'Our Stock' },
     { href: '/contact',  label: 'Contact' },
   ]
 
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname?.startsWith(href)
+
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#000000] border-b border-white/8 shadow-lg">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3">
+          <div className="flex items-center justify-between gap-8">
 
-            {/* Desktop nav links */}
-            <div className="hidden md:flex items-center space-x-8">
+            {/* Logo */}
+            <Link href="/" className="flex-shrink-0">
+              <Image
+                src="/logo.jpg"
+                alt="Dealz On Wheelz"
+                width={160}
+                height={48}
+                className="h-12 w-auto object-contain"
+                priority
+              />
+            </Link>
+
+            {/* Desktop links */}
+            <div className="hidden md:flex items-center gap-7">
               {navLinks.map(({ href, label }) => (
                 <Link
                   key={href}
                   href={href}
-                  className={`transition-colors duration-300 text-sm font-medium ${
-                    pathname === href ? 'text-gold' : 'text-white hover:text-gold'
+                  className={`text-sm font-medium transition-colors duration-200 ${
+                    isActive(href) ? 'text-accent' : 'text-mid hover:text-white'
                   }`}
                 >
                   {label}
@@ -83,8 +77,8 @@ export default function Navigation() {
               {user && (
                 <Link
                   href="/dashboard"
-                  className={`transition-colors duration-300 text-sm font-medium ${
-                    pathname?.startsWith('/dashboard') ? 'text-gold' : 'text-white hover:text-gold'
+                  className={`text-sm font-medium transition-colors duration-200 ${
+                    pathname?.startsWith('/dashboard') ? 'text-accent' : 'text-mid hover:text-white'
                   }`}
                 >
                   Dashboard
@@ -93,94 +87,85 @@ export default function Navigation() {
               {user && isAdminPage && (
                 <button
                   onClick={handleSignOut}
-                  className="text-white hover:text-gold transition-colors duration-300 text-sm font-medium"
+                  className="text-sm font-medium text-mid hover:text-white transition-colors duration-200"
                 >
                   Sign Out
                 </button>
               )}
             </div>
 
+            {/* CTA */}
+            <div className="hidden md:flex items-center gap-3">
+              <Link href="/vehicles" className="btn-primary text-sm py-2.5 px-5">
+                Browse Stock
+              </Link>
+            </div>
+
             {/* Mobile hamburger */}
             <button
               onClick={() => setIsOpen(o => !o)}
-              className="md:hidden text-white hover:text-gold transition-colors duration-300 p-2"
+              className="md:hidden text-mid hover:text-white transition-colors p-2"
               aria-label="Toggle menu"
             >
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
-
-            {/* Logo — right */}
-            <div className="flex-1 flex justify-end">
-              <Link href="/">
-                <Image
-                  src="/logo.png"
-                  alt="IC Cars Logo"
-                  width={120}
-                  height={60}
-                  className="object-contain w-24 sm:w-28 md:w-32"
-                />
-              </Link>
-            </div>
           </div>
         </div>
       </nav>
 
-      {/* Mobile sidebar */}
+      {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 z-40 md:hidden transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 md:hidden transition-all duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* Backdrop */}
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
         <div
-          className="absolute inset-0 bg-black bg-opacity-75"
-          onClick={() => setIsOpen(false)}
-        />
-
-        {/* Drawer */}
-        <div
-          className={`absolute top-0 right-0 h-full w-72 bg-black shadow-xl transform transition-transform duration-300 ease-in-out ${
+          className={`absolute top-0 right-0 h-full w-72 bg-[#000000] border-l border-dark-border shadow-2xl transform transition-transform duration-300 ease-in-out ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
-          <div className="flex justify-end p-4">
-            <button
-              onClick={() => setIsOpen(false)}
-              className="text-white hover:text-gold transition-colors duration-300 p-2"
-              aria-label="Close menu"
-            >
-              <X size={28} />
+          <div className="flex justify-between items-center p-5 border-b border-dark-border">
+            <Image
+              src="/logo.jpg"
+              alt="Dealz On Wheelz"
+              width={130}
+              height={40}
+              className="h-10 w-auto object-contain"
+            />
+            <button onClick={() => setIsOpen(false)} className="text-mid hover:text-white p-1">
+              <X size={22} />
             </button>
           </div>
-
-          <div className="flex flex-col space-y-6 px-8 py-4">
+          <div className="flex flex-col p-5 gap-1">
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className={`text-lg transition-colors duration-300 py-2 border-b border-gray-800 ${
-                  pathname === href ? 'text-gold' : 'text-white hover:text-gold'
+                className={`py-3 px-3 rounded-lg text-base font-medium transition-colors ${
+                  isActive(href)
+                    ? 'text-accent bg-accent/10'
+                    : 'text-mid hover:text-white hover:bg-white/5'
                 }`}
               >
                 {label}
               </Link>
             ))}
             {user && (
-              <Link
-                href="/dashboard"
-                className="text-white text-lg hover:text-gold transition-colors duration-300 py-2 border-b border-gray-800"
-              >
+              <Link href="/dashboard" className="py-3 px-3 rounded-lg text-base font-medium text-mid hover:text-white hover:bg-white/5 transition-colors">
                 Dashboard
               </Link>
             )}
             {user && isAdminPage && (
-              <button
-                onClick={handleSignOut}
-                className="text-white text-lg hover:text-gold transition-colors duration-300 py-2 border-b border-gray-800 text-left mt-8"
-              >
+              <button onClick={handleSignOut} className="py-3 px-3 rounded-lg text-base font-medium text-mid hover:text-white hover:bg-white/5 transition-colors text-left mt-4 border-t border-dark-border pt-4">
                 Sign Out
               </button>
             )}
+            <div className="mt-4 pt-4 border-t border-dark-border">
+              <Link href="/vehicles" className="btn-primary w-full justify-center">
+                Browse Stock
+              </Link>
+            </div>
           </div>
         </div>
       </div>
